@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Sky Hopper</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+    body {
+        margin: 0;
+        overflow: hidden;
+        background: linear-gradient(#70c5ce, #ffffff);
+        touch-action: none;
+    }
+
+    #topAd, #bottomAd {
+        width: 100%;
+        text-align: center;
+        background: white;
+        position: fixed;
+        left: 0;
+        z-index: 9999;
+    }
+    #topAd { top: 0; }
+    #bottomAd { bottom: 0; }
+
+    #gameCanvas {
+        display: block;
+        margin: auto;
+        background: #70c5ce;
+    }
+
+    #gameOverScreen {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        background: white;
+        padding: 20px 30px;
+        text-align: center;
+        border-radius: 15px;
+        display: none;
+        font-family: Arial;
+        box-shadow: 0 0 20px rgba(0,0,0,0.3);
+    }
+
+    #restartBtn {
+        margin-top: 15px;
+        padding: 10px 20px;
+        font-size: 20px;
+        border: none;
+        border-radius: 10px;
+        background: #ffcc00;
+        cursor: pointer;
+    }
+
+    #startScreen {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        font-family: Arial;
+        font-size: 28px;
+        background: white;
+        padding: 25px 30px;
+        border-radius: 15px;
+        text-align: center;
+        box-shadow: 0 0 25px rgba(0,0,0,0.3);
+    }
+</style>
+</head>
+<body>
+
+<!-- ⭐ TOP AD -->
+<div id="topAd">
+
+<!-- AD 1 -->
+<script type="text/javascript">
+	atOptions = {
+		'key' : '9fac7736e45e0bdb93cb99f373a56d3f',
+		'format' : 'iframe',
+		'height' : 50,
+		'width' : 320,
+		'params' : {}
+	};
+</script>
+<script type="text/javascript" src="//www.highperformanceformat.com/9fac7736e45e0bdb93cb99f373a56d3f/invoke.js"></script>
+
+<!-- AD 2 -->
+<script type='text/javascript' src='//pl28095345.effectivegatecpm.com/af/2d/3f/af2d3f27c423f6b624153086fb5eb71e.js'></script>
+
+<!-- AD 3 -->
+<script type="text/javascript" src="https://www.effectivegatecpm.com/zbh70iqwug?key=4c6df9a58b6efc9f61de8d7bb132e857"></script>
+
+<!-- ⭐ NEW AD (AD 4 added now) -->
+<script type='text/javascript' src='//pl28097064.effectivegatecpm.com/e0/37/19/e0371906295141588b3d0182c3861310.js'></script>
+
+</div>
+
+<canvas id="gameCanvas"></canvas>
+
+<div id="startScreen">TAP TO START<br><br>🚀 Sky Hopper</div>
+
+<div id="gameOverScreen">
+    <h2>Game Over</h2>
+    <p id="finalScore"></p>
+    <button id="restartBtn">Restart</button>
+</div>
+
+<!-- ⭐ BOTTOM AD -->
+<div id="bottomAd">
+
+<!-- AD 1 -->
+<script type="text/javascript">
+	atOptions = {
+		'key' : '9fac7736e45e0bdb93cb99f373a56d3f',
+		'format' : 'iframe',
+		'height' : 50,
+		'width' : 320,
+		'params' : {}
+	};
+</script>
+<script type="text/javascript" src="//www.highperformanceformat.com/9fac7736e45e0bdb93cb99f373a56d3f/invoke.js"></script>
+
+<!-- AD 2 -->
+<script type='text/javascript' src='//pl28095345.effectivegatecpm.com/af/2d/3f/af2d3f27c423f6b624153086fb5eb71e.js'></script>
+
+<!-- AD 3 -->
+<script type="text/javascript" src="https://www.effectivegatecpm.com/zbh70iqwug?key=4c6df9a58b6efc9f61de8d7bb132e857"></script>
+
+<!-- ⭐ NEW AD (AD 4 added now) -->
+<script type='text/javascript' src='//pl28097064.effectivegatecpm.com/e0/37/19/e0371906295141588b3d0182c3861310.js'></script>
+
+</div>
+
+<script>
+const canvas = document.getElementById("gameCanvas");
+const ctx = canvas.getContext("2d");
+
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+let birdY = canvas.height / 2;
+let birdX = canvas.width * 0.28;
+
+let gravity = 0.45;
+let velocity = 0;
+let gap = 180;
+let pipeWidth = 70;
+let gameStarted = false;
+
+let pipes = [];
+let score = 0;
+let highScore = localStorage.getItem("flappyHigh") || 0;
+
+let gameOver = false;
+
+function createPipe() {
+    let top = Math.random() * (canvas.height / 2);
+    pipes.push({
+        x: canvas.width,
+        top: top,
+        bottom: top + gap
+    });
+}
+
+function resetGame() {
+    birdY = canvas.height / 2;
+    velocity = 0;
+    pipes = [];
+    score = 0;
+    gameOver = false;
+    createPipe();
+}
+
+function drawBird() {
+    ctx.beginPath();
+    ctx.fillStyle = "yellow";
+    ctx.arc(birdX, birdY, 18, 0, Math.PI * 2);
+    ctx.fill();
+}
+
+function gameLoop() {
+    if (gameOver) return;
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    velocity += gravity;
+    birdY += velocity;
+
+    drawBird();
+
+    pipes.forEach((p, i) => {
+        p.x -= 3;
+
+        ctx.fillStyle = "green";
+        ctx.fillRect(p.x, 0, pipeWidth, p.top);
+        ctx.fillRect(p.x, p.bottom, pipeWidth, canvas.height - p.bottom);
+
+        if (
+            birdX + 18 > p.x &&
+            birdX - 18 < p.x + pipeWidth &&
+            (birdY - 18 < p.top || birdY + 18 > p.bottom)
+        ) {
+            endGame();
+        }
+
+        if (p.x + pipeWidth < birdX && !p.passed) {
+            score++;
+            p.passed = true;
+        }
+
+        if (i === pipes.length - 1 && p.x < canvas.width - 250) {
+            createPipe();
+        }
+    });
+
+    if (birdY > canvas.height || birdY < 0) {
+        endGame();
+    }
+
+    ctx.font = "30px Arial";
+    ctx.fillStyle = "black";
+    ctx.fillText("Score: " + score, 20, 40);
+    ctx.fillText("High: " + highScore, 20, 80);
+
+    requestAnimationFrame(gameLoop);
+}
+
+function endGame() {
+    gameOver = true;
+
+    if (score > highScore) {
+        highScore = score;
+        localStorage.setItem("flappyHigh", highScore);
+    }
+
+    document.getElementById("finalScore").textContent =
+        `Score: ${score} | High Score: ${highScore}`;
+    document.getElementById("gameOverScreen").style.display = "block";
+}
+
+function jump() {
+    if (!gameStarted) {
+        document.getElementById("startScreen").style.display = "none";
+        gameStarted = true;
+        resetGame();
+        gameLoop();
+    }
+    velocity = -8;
+}
+
+document.body.addEventListener("touchstart", jump);
+document.body.addEventListener("mousedown", jump);
+
+document.getElementById("restartBtn").onclick = () => {
+    document.getElementById("gameOverScreen").style.display = "none";
+    resetGame();
+    gameLoop();
+};
+</script>
+
+</body>
+</html>
